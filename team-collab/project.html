@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Projects — Team Collaboration</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/animations.css" />
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+  </head>
+  <body>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-logo"><img src="Image/SH_logo.png" width="60"></div>
+          <div>
+            <h1>SprintHive</h1>
+            <!-- <span>Management</span> -->
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-section"><b>Main</b></div>
+          <a href="dashboard.html" class="nav-link">
+            <span class="icon">◫</span>
+            <b>Dashboard</b>
+          </a>
+          <a href="project.html" class="nav-link active">
+            <span class="icon">▣</span>
+            <b>Projects</b>
+          </a>
+          <a href="chat.html" class="nav-link">
+            <span class="icon">💬</span>
+            <b>Messages</b>
+          </a>
+          <a href="profile.html" class="nav-link">
+            <span class="icon">◎</span>
+            <b>Profile</b>
+          </a>
+                  </nav>
+        <div class="sidebar-user">
+          <div class="avatar" data-user-avatar>—</div>
+          <div class="sidebar-user-info">
+            <strong data-user-name>—</strong>
+            <span data-user-role>—</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-wrap">
+        <header class="topbar">
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">☰</button>
+          <h1 class="topbar-title">Projects</h1>
+          <div class="topbar-actions">
+            <button type="button" class="btn-icon" id="btn-notifications" aria-label="Notifications">
+              🔔
+              <span class="badge-count" id="notif-badge" style="display: none">0</span>
+            </button>
+            <a href="dashboard.html" class="btn btn-ghost">Dashboard</a>
+            <button type="button" class="btn btn-ghost" id="btn-logout">Logout</button>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <div class="sidebar-hidden" data-require-role="manager" style="margin-bottom: 1.25rem">
+            <button type="button" class="btn btn-primary" id="btn-open-create-project">+ Create project</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">All projects</h2>
+              </div>
+              <div class="card-body">
+                <div id="project-list"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Team &amp; members</h2>
+              </div>
+              <div class="card-body">
+                <label for="project-detail-select" style="font-size: 0.85rem; font-weight: 600">Select project</label>
+                <select id="project-detail-select" style="margin: 0.5rem 0 1rem; width: 100%; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border)"></select>
+                <div id="project-member-area"></div>
+                <div class="sidebar-hidden" data-require-role="manager" style="margin-top: 1rem">
+                  <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 0.5rem">Remove member (prototype)</p>
+                  <div class="form-group">
+                    <select id="remove-member-select"></select>
+                  </div>
+                  <button type="button" class="btn btn-ghost" id="btn-remove-member">Remove from project</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 1.25rem">
+            <div class="card-header">
+              <h2 class="card-title">Project progress (member view)</h2>
+            </div>
+            <div class="card-body">
+              <p style="margin-top: 0; color: var(--text-muted); font-size: 0.9rem">Same completion logic as dashboard — driven by tasks in mock data.</p>
+              <div id="project-progress-bars"></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="notif-panel" id="notif-panel" role="dialog" aria-label="Notifications">
+      <div class="notif-panel-header">Notifications</div>
+      <div class="notif-list" id="notif-list"></div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-create-project" role="dialog" aria-modal="true">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Create project</h3>
+          <button type="button" class="modal-close" id="close-create-project" aria-label="Close">×</button>
+        </div>
+        <form id="form-create-project">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="new-project-name">Name</label>
+              <input type="text" id="new-project-name" required />
+            </div>
+            <div class="form-group">
+              <label for="new-project-desc">Description</label>
+              <textarea id="new-project-desc" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" id="cancel-create-project">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      window.refreshProjectMemberUi = function () {
+        renderDetail(document.getElementById('project-detail-select').value);
+      };
+
+      function projectProgress(projectId) {
+        var mock = window.TeamCollab.getMock();
+        var tasks = mock.tasks.filter(function (t) {
+          return String(t.projectId) === String(projectId);
+        });
+        if (!tasks.length) return 0;
+        var done = tasks.filter(function (t) {
+          return t.status === 'done';
+        }).length;
+        return Math.round((done / tasks.length) * 100);
+      }
+
+      function renderProjectList() {
+        var mock = window.TeamCollab.getMock();
+        var box = document.getElementById('project-list');
+        box.innerHTML = mock.projects
+          .map(function (p) {
+            var pct = projectProgress(p.id);
+            return (
+              '<div class="card" style="margin-bottom: 0.75rem; box-shadow: none">' +
+              '<div class="card-body" style="padding: 1rem">' +
+              '<strong>' +
+              escapeHtml(p.name) +
+              '</strong>' +
+              '<p style="margin: 0.35rem 0; font-size: 0.85rem; color: var(--text-muted)">' +
+              escapeHtml(p.description || '') +
+              '</p>' +
+              '<div class="progress-bar" style="margin-top: 0.5rem"><div class="progress-bar-fill" style="width: ' +
+              pct +
+              '%"></div></div>' +
+              '<span style="font-size: 0.75rem; color: var(--text-muted)">' +
+              pct +
+              '% complete</span>' +
+              '</div></div>'
+            );
+          })
+          .join('');
+      }
+
+      function escapeHtml(s) {
+        var d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+      }
+
+      function renderDetail(projectId) {
+        var mock = window.TeamCollab.getMock();
+        var p = mock.projects.find(function (x) {
+          return String(x.id) === String(projectId);
+        });
+        var area = document.getElementById('project-member-area');
+        var rm = document.getElementById('remove-member-select');
+        if (!p || !area) return;
+        var ids = [p.managerId].concat(p.memberIds || []);
+        var unique = ids.filter(function (id, i, a) {
+          return a.indexOf(id) === i;
+        });
+        var chips = unique
+          .map(function (id) {
+            var u = window.TeamCollab.userById(id);
+            if (!u) return '';
+            return (
+              '<span class="member-chip"><span class="avatar avatar-sm">' +
+              escapeHtml(u.avatar) +
+              '</span> ' +
+              escapeHtml(u.name) +
+              '</span>'
+            );
+          })
+          .join('');
+        area.innerHTML = '<div class="member-chip-list">' + chips + '</div>';
+        if (rm) {
+          var removableIds = unique.filter(function (id) {
+            var u = window.TeamCollab.userById(id);
+            return u && u.role !== 'admin' && u.role !== 'manager';
+          });
+          rm.innerHTML = removableIds
+            .map(function (id) {
+              var u = window.TeamCollab.userById(id);
+              return u ? '<option value="' + u.id + '">' + escapeHtml(u.name) + '</option>' : '';
+            })
+            .join('');
+        }
+      }
+
+      function renderProgressBars() {
+        var mock = window.TeamCollab.getMock();
+        var el = document.getElementById('project-progress-bars');
+        el.innerHTML = mock.projects
+          .map(function (p) {
+            var pct = projectProgress(p.id);
+            return (
+              '<div style="margin-bottom: 1rem">' +
+              '<div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.35rem"><span>' +
+              escapeHtml(p.name) +
+              '</span><span>' +
+              pct +
+              '%</span></div>' +
+              '<div class="progress-bar"><div class="progress-bar-fill" style="width: ' +
+              pct +
+              '%"></div></div></div>'
+            );
+          })
+          .join('');
+      }
+
+      (async function () {
+        if (!(await window.TeamCollabAuth.requireAuth('login.html'))) return;
+        await window.TeamCollab.refresh();
+        window.TeamCollab.initAppShell();
+        window.TeamCollab.renderNotificationList();
+
+        var mock = window.TeamCollab.getMock();
+        var sel = document.getElementById('project-detail-select');
+        sel.innerHTML = mock.projects
+          .map(function (p) {
+            return '<option value="' + p.id + '">' + p.name + '</option>';
+          })
+          .join('');
+        if (mock.projects[0]) sel.value = mock.projects[0].id;
+
+        renderProjectList();
+        renderDetail(sel.value);
+        renderProgressBars();
+
+        sel.addEventListener('change', function () {
+          renderDetail(sel.value);
+        });
+
+        document.getElementById('btn-open-create-project').addEventListener('click', function () {
+          document.getElementById('modal-create-project').classList.add('open');
+        });
+        document.getElementById('close-create-project').addEventListener('click', function () {
+          document.getElementById('modal-create-project').classList.remove('open');
+        });
+        document.getElementById('cancel-create-project').addEventListener('click', function () {
+          document.getElementById('modal-create-project').classList.remove('open');
+        });
+
+        document.getElementById('form-create-project').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var name = document.getElementById('new-project-name').value.trim();
+          var desc = document.getElementById('new-project-desc').value.trim();
+          var created = await window.TeamCollab.api('/projects', {
+            method: 'POST',
+            body: JSON.stringify({ name: name, description: desc }),
+          });
+          await window.TeamCollab.refresh();
+          mock = window.TeamCollab.getMock();
+          var id = String(created.id);
+          document.getElementById('modal-create-project').classList.remove('open');
+          document.getElementById('form-create-project').reset();
+          sel.innerHTML = mock.projects
+            .map(function (p) {
+              return '<option value="' + p.id + '">' + p.name + '</option>';
+            })
+            .join('');
+          sel.value = id;
+          renderProjectList();
+          renderDetail(id);
+          renderProgressBars();
+        });
+
+        document.getElementById('btn-remove-member').addEventListener('click', async function () {
+          var pid = sel.value;
+          var uid = document.getElementById('remove-member-select').value;
+          var p = mock.projects.find(function (x) {
+            return String(x.id) === String(pid);
+          });
+          if (!p || uid === p.managerId) {
+            alert('Cannot remove project lead.');
+            return;
+          }
+          await window.TeamCollab.api('/projects/' + pid + '/members/' + uid, { method: 'DELETE' });
+          await window.TeamCollab.refresh();
+          mock = window.TeamCollab.getMock();
+          renderDetail(pid);
+          renderProjectList();
+        });
+      })();
+    </script>
+  </body>
+</html>

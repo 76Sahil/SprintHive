@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — SprintHive</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/kanban.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/analytics.js"></script>
+</head>
+<body>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-logo"><img src="Image/SH_logo.png" width="60"></div>
+          <div>
+            <h1>SprintHive</h1>
+            <!-- <span>Management</span> -->
+          </div>
+        </div>
+        <nav class="sidebar-nav" id="sidebar-nav-main">
+          <div class="nav-section"><b>Main</b></div>
+          <a href="dashboard.html" class="nav-link active">
+            <span class="icon">◫</span>
+            <b>Dashboard</b>
+          </a>
+          <a href="project.html" class="nav-link">
+            <span class="icon">▣</span>
+            <b>Projects</b>
+          </a>
+          <a href="chat.html" class="nav-link">
+            <span class="icon">💬</span>
+            <b>Messages</b>
+          </a>
+          <a href="profile.html" class="nav-link">
+            <span class="icon">◎</span>
+            <b>Profile</b>
+          </a>
+          <div class="nav-section"><b>YOUR BOARDS</b></div>
+          <div id="board-list"></div>
+          <div id="sidebar-templates-wrap">
+            <div class="nav-section"><b>TEMPLATES</b></div>
+            <div id="template-list"></div>
+          </div>
+        </nav>
+        <div style="padding:0 .75rem .75rem;"><button class="btn btn-primary" style="width:100%" id="btn-create-board">+ Create Board</button></div>
+        <div class="sidebar-user">
+          <div class="avatar" data-user-avatar>—</div>
+          <div class="sidebar-user-info">
+            <strong data-user-name>—</strong>
+            <span data-user-role>—</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-wrap">
+        <header class="topbar">
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">☰</button>
+          <h1 class="topbar-title">Dashboard</h1>
+          <div class="search-pill">
+            <span>🔍</span>
+            <input type="search" placeholder="Search tasks, people…" aria-label="Search" />
+          </div>
+          <div class="topbar-actions">
+            <button type="button" class="btn-icon" id="btn-notifications" aria-label="Notifications">
+              🔔
+              <span class="badge-count" id="notif-badge" style="display: none">0</span>
+            </button>
+            <a href="profile.html" class="btn btn-ghost">Profile</a>
+            <button type="button" class="btn btn-ghost" id="btn-logout">Logout</button>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <div class="invite-banner sidebar-hidden" id="invite-banner">
+            <p><strong>Project invite:</strong> You have a pending invite to <em>Mobile App MVP</em>.</p>
+            <div style="display: flex; gap: 0.5rem">
+              <button type="button" class="btn btn-secondary" id="btn-accept-invite">Accept</button>
+              <button type="button" class="btn btn-ghost" id="btn-decline-invite">Decline</button>
+            </div>
+          </div>
+
+          <div class="kanban-toolbar">
+            <div>
+              <h2 id="board-title" style="margin:.2rem 0;">No board selected</h2>
+              <p id="board-desc" style="margin:0;color:var(--text-muted);">Create a board to get started.</p>
+            </div>
+            <div class="progress-summary">
+              <span class="label">Project progress</span>
+              <span class="pct" id="progress-pct">0%</span>
+            </div>
+            <div class="panel-actions">
+              <button type="button" class="btn btn-ghost pm-only pm-only-hidden" onclick="window.TeamCollabModals.openCreateBoard()">🧩 Edit Board</button>
+              <button type="button" class="btn btn-ghost pm-only pm-only-hidden" onclick="document.getElementById('modal-add-member').classList.add('open')">👤 Add Member</button>
+              <button type="button" class="btn btn-ghost pm-only pm-only-hidden" onclick="window.TeamCollabModals.openAssignTask()">📋 Assign Task</button>
+              <button type="button" class="btn btn-ghost" id="btn-analytics">📊 Analytics</button>
+              <button type="button" class="btn btn-primary pm-only pm-only-hidden" id="btn-complete">🎉 Complete Project</button>
+            </div>
+          </div>
+          <section class="kanban-board" id="kanban-board" aria-label="Kanban board"></section>
+        </main>
+      </div>
+    </div>
+
+    <div class="notif-panel" id="notif-panel" role="dialog" aria-label="Notifications">
+      <div class="notif-panel-header">Notifications</div>
+      <div class="notif-list" id="notif-list"></div>
+    </div>
+
+    <div class="modal-backdrop" id="modal-create-board" role="dialog" aria-modal="true">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Create New Board</h3><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+        </div>
+        <form id="form-create-board"><div class="modal-body"><div class="form-group"><label>Board Name</label><input id="board-name" required /></div><div class="form-group"><label>Description</label><textarea id="board-description" rows="3"></textarea></div><div class="form-row"><div class="form-group"><label>Board Color</label><input id="board-color" type="color" value="#0ea5e9" /></div><div class="form-group"><label>Columns (comma-separated)</label><input id="board-columns" /></div></div></div><div class="modal-footer"><button class="btn btn-ghost" type="button" data-close-modal>Cancel</button><button class="btn btn-primary" type="submit">Create Board →</button></div></form>
+      </div>
+    </div>
+    <div class="modal-backdrop" id="modal-add-member" role="dialog" aria-modal="true">
+      <div class="modal"><div class="modal-header"><h3>Add Team Member</h3><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+        <form id="form-add-member"><div class="modal-body"><div class="form-group"><label>Full Name</label><input id="member-name" required /></div><div class="form-group"><label>Email</label><input id="member-email" type="email" required /></div><div class="form-group"><label>Role</label><select id="member-role"><option>Frontend Developer</option><option>Backend Developer</option><option>Tester</option><option>Designer</option><option>DevOps</option><option>Scrum Master</option></select></div><div id="email-preview" style="display:none;background:rgba(14,165,233,.08);padding:.6rem;border-radius:10px;font-size:.8rem"></div></div><div class="modal-footer"><button class="btn btn-ghost" type="button" data-close-modal>Cancel</button><button id="add-member-submit" class="btn btn-primary" type="submit">Send Invite</button></div></form>
+      </div>
+    </div>
+    <div class="modal-backdrop" id="modal-assign-task" role="dialog" aria-modal="true"><div class="modal"><div class="modal-header"><h3>Assign New Task</h3><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div>
+      <form id="form-assign-task"><div class="modal-body"><div class="form-group"><label>Task Title</label><input id="assign-title" required /></div><div class="form-group"><label>Description</label><textarea id="assign-desc" rows="3"></textarea></div><div class="form-row"><div class="form-group"><label>Priority</label><select id="assign-priority"><option value="low">🟢 Low</option><option value="medium" selected>🟡 Medium</option><option value="high">🔴 High</option></select></div><div class="form-group"><label>Due Date</label><input id="assign-due" type="date" /></div></div><div class="form-group"><label>Assign To</label><select id="assign-to"></select></div><div class="form-group"><label>Column</label><select id="assign-column"></select></div></div><div class="modal-footer"><button type="button" class="btn btn-ghost" data-close-modal>Cancel</button><button class="btn btn-primary" type="submit">Assign Task</button></div></form>
+    </div></div>
+    <div class="modal-backdrop" id="modal-task-detail"><div class="modal" style="max-width:700px"><div class="modal-header"><h3>Task Detail</h3><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div><form id="form-task-detail"><input type="hidden" id="detail-id"/><div class="modal-body grid-2"><div><div class="form-group"><label>Title</label><input id="detail-title"/></div><div class="form-group"><label>Description</label><textarea id="detail-desc" rows="5"></textarea></div><div><strong>Activity</strong><div id="detail-comments"></div></div></div><div><div class="form-group"><label>Priority</label><select id="detail-priority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div><div class="form-group"><label>Due Date</label><input id="detail-due" type="date"/></div></div></div><div class="modal-footer"><button class="btn btn-primary" type="submit">Save Changes</button></div></form></div></div>
+    <div class="modal-backdrop" id="modal-complete-project"><div class="modal"><div class="modal-header"><h3>Complete this project?</h3><button type="button" class="modal-close" data-close-modal aria-label="Close">×</button></div><div class="modal-body"><p>This will notify all members and archive the board in 24h.</p></div><div class="modal-footer"><button class="btn btn-ghost" type="button" data-close-modal>Cancel</button><button class="btn btn-primary" id="confirm-complete" type="button">Declare Complete 🎉</button></div></div></div>
+
+    <div class="modal-backdrop" id="modal-analytics" role="dialog" aria-modal="true" aria-labelledby="analytics-modal-title">
+      <div class="modal modal-analytics">
+        <div class="modal-header">
+          <h3 id="analytics-modal-title">Project Analytics</h3>
+          <button type="button" class="modal-close" data-close-modal aria-label="Close">×</button>
+        </div>
+        <div class="modal-body analytics-modal-body">
+          <p class="analytics-board-subtitle" id="analytics-board-subtitle"></p>
+          <section class="analytics-section">
+            <h4 class="analytics-section-title">Overall Progress</h4>
+            <div class="analytics-doughnut-wrap">
+              <canvas id="analytics-doughnut" width="240" height="240"></canvas>
+              <div class="analytics-doughnut-center" id="analytics-progress-center"></div>
+            </div>
+            <p class="analytics-summary-line" id="analytics-summary"></p>
+          </section>
+          <section class="analytics-section">
+            <h4 class="analytics-section-title">Tasks by Status</h4>
+            <div class="analytics-bar-chart-wrap">
+              <canvas id="analytics-bar" height="220"></canvas>
+            </div>
+            <div class="analytics-status-legend" id="analytics-status-legend"></div>
+          </section>
+          <section class="analytics-section">
+            <h4 class="analytics-section-title">Member Progress</h4>
+            <div id="analytics-members"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (async function () {
+        if (!(await window.TeamCollabAuth.requireAuth('login.html'))) return;
+        await window.TeamCollab.refresh();
+        window.TeamCollab.initAppShell();
+        if (window.TeamCollabNotifications) { window.TeamCollabNotifications.updateBadgeCount(); window.TeamCollabNotifications.renderNotificationDropdown(); }
+        window.KanbanBoard.initDashboardPage();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SprintHive</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/index.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body>
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="SprintHive Home">
+        <!-- <span class="brand-mark">SH</span> -->
+         <div class="sidebar-brand-logo"><img src="Image/SH_logo.png" width="60"></div>
+        <span class="brand-name">SprintHive</span>
+      </a>
+      <a href="index.html">Home</a><a href="#features">Features</a><a href="#how-it-works">How It Works</a>
+      <button class="btn btn-primary btn-nav" id="btn-login">Login</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1>Manage your work. <span class="gradient-text">Move faster.</span></h1>
+          <p>
+            SprintHive helps teams organize tasks, collaborate seamlessly, and track progress in one unified workspace.
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn btn-primary" href="login.html">Get Started</a>
+            <a class="btn btn-ghost" href="#how-it-works" id="btn-see-how">See How It Works</a>
+          </div>
+          <!-- <p class="social-proof"> Built for agile teams that ship.</p> -->
+        </div>
+
+        <div class="hero-panel" role="img" aria-label="SprintHive dashboard preview">
+          <div class="board-head">
+            <div class="dots">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+            <span class="status-pill">Team Board</span>
+          </div>
+
+          <div class="board-grid">
+            <div class="lane">
+              <h4>To Do</h4>
+              <div class="card">
+                <b>Plan kickoff</b>
+                <span>Product strategy</span>
+              </div>
+              <div class="card">
+                <b>Design flows</b>
+                <span>UX mapping</span>
+              </div>
+            </div>
+            <div class="lane">
+              <h4>In Progress</h4>
+              <div class="card">
+                <b>Build dashboard</b>
+                <span>Frontend sprint</span>
+              </div>
+              <div class="card">
+                <b>API integration</b>
+                <span>Backend sync</span>
+              </div>
+            </div>
+            <div class="lane">
+              <h4>Done</h4>
+              <div class="card">
+                <b>Project setup</b>
+                <span>Repo & tooling</span>
+              </div>
+              <div class="card">
+                <b>Team invite</b>
+                <span>Workspace ready</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Everything your team needs</h2>
+          <p>Built to keep every project clear, aligned, and moving from idea to delivery.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="icon-wrap" aria-hidden="true">✓</div>
+            <h3>Task Management</h3>
+            <p>Create, prioritize, and organize tasks with clarity across every sprint.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-wrap" aria-hidden="true">TC</div>
+            <h3>Team Collaboration</h3>
+            <p>Keep everyone aligned with shared boards, ownership, and transparent workflow.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-wrap" aria-hidden="true">RC</div>
+            <h3>Real-time Communication</h3>
+            <p>Discuss updates directly in context to reduce noise and speed up decisions.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-wrap" aria-hidden="true">PT</div>
+            <h3>Project Tracking</h3>
+            <p>Track progress instantly with visual status updates and milestone visibility.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <h2>How it works</h2>
+          <p>Get your team productive in minutes with a simple three-step workflow.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step">
+            <div class="step-number">1</div>
+            <h3>Create your project</h3>
+            <p>Start with a workspace tailored to your sprint goals, timeline, and priorities.</p>
+          </article>
+
+          <article class="step">
+            <div class="step-number">2</div>
+            <h3>Assign tasks to team</h3>
+            <p>Delegate ownership clearly so every teammate knows exactly what to do next.</p>
+          </article>
+
+          <article class="step">
+            <div class="step-number">3</div>
+            <h3>Track and complete work</h3>
+            <p>Monitor progress in real time and move projects confidently toward completion.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="roles">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for every role</h2>
+        </div>
+        <div class="grid-2 role-cards">
+          <article class="role-card role-pm">
+            <div class="role-icon">👑</div>
+            <h3>Project Manager</h3>
+            <p>You're the captain of the sprint.</p>
+            <ul>
+              <li>✅ Create and manage boards</li><li>✅ Invite and onboard team members</li><li>✅ Assign tasks with priorities</li><li>✅ Review and approve work</li><li>✅ Declare project completion</li>
+            </ul>
+            <a href="login.html">Get Started →</a>
+          </article>
+          <article class="role-card role-tm">
+            <div class="role-icon">💻</div>
+            <h3>Team Member</h3>
+            <p>You execute and deliver.</p>
+            <ul>
+              <li>✅ Login with manager-provided credentials</li><li>✅ Accept assigned tasks</li><li>✅ Update task progress live</li><li>✅ Ask for help via urgent channel</li><li>✅ Get notified on every update</li>
+            </ul>
+            <a href="#how-it-works">Learn More</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand"><span class="brand-mark"><img src="Image/SH_logo.png" width="60"></span><span class="brand-name">SprintHive</span></div>
+        <p>Built for agile teams that ship.</p>
+      </div>
+      <!-- <div class="footer-links">
+        <a href="index.html">Home</a><a href="#features">Features</a><a href="#how-it-works">How It Works</a><a href="login.html">Login</a>
+      </div> -->
+      <div class="footer-meta">© 2026 SprintHive. All rights reserved.<br />Made with by the SprintHive team</div>
+    </div>
+  </footer>
+  <script src="js/index.js"></script>
+</body>
+</html>

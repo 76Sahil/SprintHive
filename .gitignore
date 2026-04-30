@@ -1,0 +1,16 @@
+# Java / Spring Boot
+target/
+*.class
+*.jar
+*.log
+
+# Environment files
+.env
+application.properties
+
+# Node (if frontend exists)
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
